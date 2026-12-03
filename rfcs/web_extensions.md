@@ -29,13 +29,7 @@ Because these tests don’t leverage `testharness.js` directly, we introduce a n
 `.extension.js`, that creates the necessary boilerplate to convert these messages into the
 corresponding assertions in `testharness.js`.
 
-It is important to note that the web page driving the extension loading and tests will load before
-the extension. We take advantage of this to ensure that test status listeners
-(`browser.test.onTestStarted` and `browser.test.onTestFinished`) are registered before a test
-starts. This avoids race conditions stemming from variations in how different browsers load
-extensions and the speed at which tests execute. It also prevents the need for complex browser
-logic to handle both scenarios (test status listeners registering before or after the tests start),
-which will hopefully simplify each browser's implementation of this RFC.
+The test page registers `browser.test.onTestStarted` and `browser.test.onTestFinished` listeners before it installs the extension. `browser.test` is available to the page before the extension is installed. The user agent delivers every test status event to listeners registered this way, including events the extension dispatches as soon as it loads. Results do not depend on how quickly a browser loads an extension.
 
 Lastly, since the `Classic` and `BiDi` implementations support loading an extension using a
 `path` or `archivePath` to the extension’s resources, the full path to the extension’s resources
